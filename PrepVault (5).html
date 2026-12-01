@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#059669">
+    <title>PrepVault — JEE Question Bank</title>
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --primary-light: #d1fae5;
+            --bg: #f0fdf4;
+            --surface: #ffffff;
+            --text: #065f46;
+            --text-muted: #6b7280;
+            --text-faint: #9ca3af;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --border: #e5e7eb;
+            --radius: 12px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.10);
+            --shadow-primary: 0 4px 16px rgba(16, 185, 129, 0.25);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button { font-family: inherit; }
+        button:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: 3px solid rgba(16, 185, 129, 0.35);
+            outline-offset: 2px;
+        }
+
+        /* ============ HEADER ============ */
+        header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 60%, #047857 100%);
+            color: #fff;
+            padding: 2.2rem 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-primary);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; }
+        header h1 span { display: inline-block; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        header p { font-size: 14px; opacity: 0.92; margin-top: 4px; }
+
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        /* ============ LAYOUT ============ */
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            min-height: calc(100vh - 140px);
+            gap: 0;
+        }
+
+        /* ============ SIDEBAR ============ */
+        .sidebar {
+            background: var(--surface);
+            padding: 1.75rem;
+            border-right: 1px solid var(--primary-light);
+            overflow-y: auto;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 140px);
+        }
+
+        .sidebar-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-subject-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            border: none;
+            padding: 13px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+            box-shadow: var(--shadow-primary);
+        }
+        .add-subject-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16,185,129,.35); }
+        .add-subject-btn:active { transform: translateY(0) scale(0.98); }
+
+        .subject-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+        .subject-item {
+            background: var(--bg);
+            border: 1.5px solid var(--primary-light);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px 6px 14px;
+            position: relative;
+            overflow: hidden;
+        }
+        .subject-item::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 4px;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: var(--transition);
+        }
+        .subject-item:hover { background: #ecfdf5; border-color: var(--primary); box-shadow: var(--shadow-sm); transform: translateX(2px); }
+        .subject-item:hover::before { transform: scaleY(1); }
+        .subject-item.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--shadow-primary); }
+        .subject-item.active::before { background: #fff; transform: scaleY(1); }
+
+        .subject-item .subject-main { flex: 1; min-width: 0; padding: 8px 0; }
+        .subject-item .subject-name {
+            font-weight: 700; font-size: 14px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .subject-item .count {
+            font-size: 11px; opacity: 0.75; margin-top: 2px;
+            display: inline-block;
+            background: rgba(255,255,255,0.35);
+            padding: 2px 9px;
+            border-radius: 10px;
+        }
+        .subject-item:not(.active) .count { background: var(--primary-light); }
+
+        .icon-btn {
+            background: none; border: none; cursor: pointer;
+            font-size: 14px;
+            width: 30px; height: 30px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 8px;
+            opacity: 0;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+        .subject-item:hover .icon-btn { opacity: 0.9; }
+        .icon-btn:hover { background: rgba(255,255,255,0.25); transform: scale(1.1); }
+        .subject-item:not(.active) .icon-btn:hover { background: var(--primary-light); }
+
+        .sidebar-empty { font-size: 13px; color: var(--text-faint); text-align: center; padding: 1rem 0.5rem; }
+
+        /* Backup */
+        .backup-section {
+            margin-top: auto;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--primary-light);
+        }
+        .backup-btn {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid var(--primary-light);
+            border-radius: 9px;
+            background: var(--surface);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 8px;
+            transition: var(--transition);
+            color: var(--text);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .backup-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+        .export-btn { border-color: var(--primary); color: var(--primary-dark); }
+        .export-btn:hover { background: var(--bg); }
+        .import-btn { border-color: var(--info); color: var(--info); }
+        .import-btn:hover { background: #eff6ff; }
+        .clear-btn { border-color: var(--danger); color: var(--danger); }
+        .clear-btn:hover { background: #fef2f2; }
+
+        .tool-btn {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid var(--primary-light);
+            border-radius: 8px;
+            background: var(--surface);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+            color: var(--primary);
+        }
+
+        .tool-btn:hover {
+            border-color: var(--primary);
+            background: var(--bg);
+            transform: translateY(-1px);
+        }
+
+        .features-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--primary-light);
+        }
+
+        .storage-info {
+            margin-top: 0.75rem;
+            padding: 0.9rem 1rem;
+            background: var(--bg);
+            border-radius: 9px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .storage-info .si-title { font-weight: 700; color: var(--text); margin-bottom: 6px; }
+        .storage-bar {
+            height: 6px; background: var(--primary-light);
+            border-radius: 3px; margin-top: 6px; overflow: hidden;
+        }
+        .storage-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border-radius: 3px;
+            transition: width 0.6s ease;
+            width: 0%;
+        }
+        .storage-bar-fill.warn { background: linear-gradient(90deg, var(--warning), #d97706); }
+        .storage-bar-fill.full { background: linear-gradient(90deg, var(--danger), #b91c1c); }
+
+        /* ============ MAIN AREA ============ */
+        .main-area { padding: 2.5rem; background: var(--bg); overflow-y: auto; }
+
+        .welcome-hero {
+            text-align: center;
+            padding: 3.5rem 2rem;
+            max-width: 480px;
+            margin: 2rem auto;
+            background: var(--surface);
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+        .welcome-hero .hero-icon { font-size: 64px; animation: float 3s ease-in-out infinite; }
+        .welcome-hero h2 { font-size: 26px; margin: 1rem 0 0.5rem; font-weight: 800; }
+        .welcome-hero p { color: var(--text-faint); font-size: 15px; line-height: 1.6; }
+        .welcome-hero .hero-stats { display: flex; justify-content: center; gap: 2rem; margin-top: 1.75rem; }
+        .hero-stat { text-align: center; }
+        .hero-stat .num { font-size: 28px; font-weight: 800; color: var(--primary-dark); }
+        .hero-stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* ============ SUBJECT PAGE ============ */
+        #subjectPage { display: none; }
+        .subject-page-header {
+            background: var(--surface);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+        .subject-page-back { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+        .back-btn {
+            background: var(--bg); border: none; font-size: 20px; cursor: pointer;
+            color: var(--text); transition: var(--transition);
+            width: 42px; height: 42px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .back-btn:hover { background: var(--primary-light); transform: translateX(-3px); }
+        #subjectPageTitle { font-size: 24px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .subject-header-actions { display: flex; gap: 8px; }
+
+        .subject-page-content { padding: 2rem 2.5rem; max-width: 1200px; margin: 0 auto; }
+
+        /* Upload */
+        .upload-section {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+        .upload-section h2 { font-size: 19px; margin-bottom: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+        .upload-options { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+        .upload-option {
+            padding: 1.75rem 1.5rem;
+            border: 2px dashed var(--primary-light);
+            border-radius: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: #fbfefc;
+        }
+        .upload-option:hover, .upload-option.dragover {
+            border-color: var(--primary);
+            background: var(--bg);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-sm);
+        }
+        .upload-option.has-file { border-style: solid; border-color: var(--primary); background: var(--bg); }
+        .upload-option input { display: none; }
+        .upload-option-icon { font-size: 36px; margin-bottom: 0.5rem; }
+        .upload-option-title { font-weight: 700; color: var(--text); font-size: 15px; }
+        .upload-option-desc { font-size: 12.5px; color: var(--text-faint); margin-top: 4px; }
+
+        .upload-preview {
+            display: none;
+            margin-bottom: 1.5rem;
+            border: 1.5px solid var(--primary-light);
+            border-radius: 12px;
+            padding: 1rem;
+            background: var(--bg);
+            align-items: center;
+            gap: 1rem;
+        }
+        .upload-preview.show { display: flex; }
+        .upload-preview img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+        .upload-preview .pv-info { flex: 1; min-width: 0; }
+        .upload-preview .pv-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .upload-preview .pv-size { font-size: 12px; color: var(--text-faint); }
+        .upload-preview .pv-remove {
+            background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+            border-radius: 8px; padding: 8px 12px; cursor: pointer;
+            font-size: 12px; font-weight: 600; transition: var(--transition);
+        }
+        .upload-preview .pv-remove:hover { background: #fecaca; }
+
+        .form-label { display: block; margin-bottom: 0.75rem; font-weight: 700; font-size: 14px; }
+
+        .question-type { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        .type-option {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--surface);
+            text-align: center;
+        }
+        .type-option:hover { border-color: var(--primary); background: var(--bg); }
+        .type-option.selected { border-color: var(--primary); background: var(--bg); box-shadow: 0 0 0 3px rgba(16,185,129,0.12); }
+        .type-option input { display: none; }
+        .type-option label { cursor: pointer; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+        .note-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--primary-light);
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 1.25rem;
+            font-family: inherit;
+            color: var(--text);
+            transition: var(--transition);
+            resize: vertical;
+            min-height: 42px;
+        }
+        .note-input::placeholder { color: var(--text-faint); }
+        .note-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16,185,129,0.1); }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 15px;
+            transition: var(--transition);
+            box-shadow: var(--shadow-primary);
+        }
+        .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16,185,129,.35); }
+        .submit-btn:active:not(:disabled) { transform: scale(0.98); }
+        .submit-btn:disabled { background: #d1d5db; cursor: not-allowed; box-shadow: none; }
+
+        /* Filters */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .filter-chip {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1.5px solid var(--primary-light);
+            background: var(--surface);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .filter-chip:hover { border-color: var(--primary); color: var(--text); }
+        .filter-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--shadow-primary); }
+        .filter-count { margin-left: auto; font-size: 13px; color: var(--text-faint); }
+
+        /* Questions grid */
+        .questions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.5rem; }
+
+        .question-card {
+            background: var(--surface);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border: 1px solid var(--border);
+            animation: cardIn 0.35s ease backwards;
+        }
+        @keyframes cardIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        .question-card:hover { box-shadow: var(--shadow-md); transform: translateY(-4px); }
+
+        .question-image {
+            width: 100%; height: 190px;
+            background: linear-gradient(135deg, var(--bg), #ecfdf5);
+            overflow: hidden;
+            cursor: zoom-in;
+            position: relative;
+        }
+        .question-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+        .question-card:hover .question-image img { transform: scale(1.06); }
+
+        .question-info { padding: 1rem 1.1rem 1.1rem; }
+        .question-type-badge {
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .badge-question { background: var(--bg); color: var(--text); border: 1px solid var(--primary-light); }
+        .badge-doubt { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
+        .question-note {
+            font-size: 13px; color: #374151;
+            margin-top: 0.6rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 0;
+            word-break: break-word;
+        }
+        .question-note:empty { display: none; }
+        .question-date { font-size: 12px; color: var(--text-faint); margin-top: 0.5rem; }
+
+        .question-actions { display: flex; gap: 0.6rem; margin-top: 0.9rem; }
+        .action-btn {
+            flex: 1; padding: 8px 10px;
+            border-radius: 8px; font-size: 12px;
+            cursor: pointer; transition: var(--transition); font-weight: 700;
+            border: 1px solid transparent;
+        }
+        .btn-view { background: var(--bg); color: var(--text); border-color: var(--primary-light); }
+        .btn-view:hover { background: var(--primary-light); transform: translateY(-1px); }
+        .btn-delete { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+        .btn-delete:hover { background: #fecaca; transform: translateY(-1px); }
+
+        /* Empty state */
+        .empty-state { text-align: center; padding: 3rem 2rem; color: var(--text-muted); }
+        .empty-state-icon { font-size: 52px; margin-bottom: 1rem; opacity: 0.8; }
+        .empty-state-title { font-size: 17px; font-weight: 700; margin-bottom: 0.4rem; color: #374151; }
+        .empty-state-desc { font-size: 14px; color: var(--text-faint); }
+
+        /* ============ MODALS ============ */
+        .modal {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(6, 95, 70, 0.35);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.25s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-header { font-size: 19px; font-weight: 800; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 8px; }
+        .modal-body { font-size: 14.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; }
+
+        .modal-input, .modal-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1.5px solid var(--primary-light);
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 1.25rem;
+            color: var(--text);
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .modal-input::placeholder, .modal-textarea::placeholder { color: var(--text-faint); }
+        .modal-input:focus, .modal-textarea:focus {
+            outline: none; border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.12);
+        }
+
+        .modal-buttons { display: flex; gap: 0.75rem; }
+        .modal-btn {
+            flex: 1; padding: 12px 14px;
+            border: none; border-radius: 10px;
+            font-weight: 700; cursor: pointer;
+            transition: var(--transition); font-size: 14px;
+        }
+        .modal-btn:active { transform: scale(0.97); }
+        .modal-btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; box-shadow: var(--shadow-primary); }
+        .modal-btn-primary:hover { transform: translateY(-2px); }
+        .modal-btn-secondary { background: #f3f4f6; color: #374151; }
+        .modal-btn-secondary:hover { background: #e5e7eb; }
+        .modal-btn-danger { background: linear-gradient(135deg, var(--danger), #dc2626); color: #fff; }
+        .modal-btn-danger:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(239,68,68,.35); }
+
+        .modal-close {
+            float: right;
+            background: none; border: none;
+            font-size: 26px; cursor: pointer;
+            color: var(--text-faint);
+            line-height: 1;
+            padding: 2px 6px;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        .modal-close:hover { color: var(--text); background: var(--bg); }
+
+        .image-preview-modal { max-width: 700px; }
+        .preview-image {
+            width: 100%; border-radius: 10px; margin-bottom: 1rem;
+            max-height: 60vh; object-fit: contain; background: var(--bg);
+        }
+
+        /* ============ V3 ADDITIONS ============ */
+        body.dark-mode {
+            --bg: #0b1f18; --surface: #12291f; --text: #d1fae5; --text-muted: #9ca3af;
+            --text-faint: #6b7280; --border: #1f3b30; --primary-light: #134e3a;
+            color-scheme: dark;
+        }
+        body.dark-mode .subject-item:hover { background: #134e3a; }
+        .elo-badge { display: inline-block; margin-top: 0.7rem; background: rgba(255,255,255,0.2); padding: 5px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+        .elo-badge strong { font-size: 15px; margin-left: 4px; }
+        .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
+        .stat-block { background: var(--bg); border: 1px solid var(--primary-light); border-radius: 10px; padding: 0.9rem; text-align: center; }
+        .stat-title { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+        .stat-number { font-size: 24px; font-weight: 800; color: var(--primary-dark); }
+        .stat-text { font-size: 16px; font-weight: 700; color: var(--text); word-break: break-word; }
+        .setting-item { padding: 0.6rem 0; font-size: 14px; color: var(--text); }
+        .upload-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .upload-row .form-label { margin-bottom: 0.4rem; }
+        .viewer-meta { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; font-size: 13px; font-weight: 700; color: var(--text); }
+        .stopwatch { font-variant-numeric: tabular-nums; background: var(--bg); border: 1px solid var(--primary-light); padding: 4px 12px; border-radius: 8px; color: var(--primary-dark); }
+        .viewer-note { font-size: 12.5px; color: var(--text-faint); margin-bottom: 0.75rem; }
+        .answer-reveal { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 0.75rem; }
+        .result-box { padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-top: 0.75rem; background: var(--bg); border: 1px solid var(--primary-light); color: var(--text); }
+        .result-box.ok { background: #ecfdf5; border-color: #6ee7b7; }
+        .result-box.bad { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+        .result-box strong { display: block; margin-bottom: 2px; }
+        /* Touch screens have no hover, so the delete icon must always be visible */
+        @media (hover: none) {
+            .icon-btn, .subject-item .icon-btn { opacity: 0.9; width: 36px; height: 36px; }
+        }
+        @media (max-width: 767px) {
+            .sidebar { gap: 0.9rem; }
+            .subject-item { padding: 8px 10px 8px 12px; }
+            .backup-section { margin-top: 0.5rem; }
+        }
+        @media (max-width: 479px) {
+            .upload-row { grid-template-columns: 1fr; gap: 0; }
+            .viewer-meta { flex-direction: column; align-items: flex-start; }
+        }
+
+        /* ============ MOTIVATION ============ */
+        .motive-wrap { max-width: 760px; margin: 0 auto 2rem; }
+        .motive-title { text-align: center; font-size: 18px; font-weight: 800; margin-bottom: 1rem; color: var(--text); }
+        .motive-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+        .motive-card {
+            background: var(--surface); border: 1px solid var(--primary-light); border-radius: 14px;
+            padding: 1.2rem; box-shadow: var(--shadow-sm); transition: var(--transition);
+        }
+        .motive-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .motive-icon { font-size: 28px; margin-bottom: 6px; }
+        .motive-card strong { display: block; font-size: 14px; color: var(--text); margin-bottom: 4px; }
+        .motive-card p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+        .motive-quote { text-align: center; font-style: italic; color: var(--primary-dark); margin-top: 1.25rem; font-size: 14px; }
+
+        .contact-box {
+            margin-top: 1.25rem; padding: 0.9rem 1rem; border-radius: 12px;
+            background: var(--bg); border: 1px solid var(--primary-light);
+            font-size: 13.5px; color: var(--text); line-height: 1.7; text-align: center;
+        }
+        .contact-box a { color: var(--primary-dark); font-weight: 700; text-decoration: none; }
+        .contact-box a:hover { text-decoration: underline; }
+
+        /* ============ TOAST ============ */
+        #toastContainer {
+            position: fixed;
+            bottom: 24px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            display: flex; flex-direction: column;
+            gap: 10px; align-items: center;
+            width: min(92vw, 420px);
+            pointer-events: none;
+        }
+        .toast {
+            background: #1f2937;
+            color: #fff;
+            padding: 13px 18px;
+            border-radius: 12px;
+            font-size: 14px; font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex; align-items: center; gap: 10px;
+            animation: toastIn 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+            pointer-events: auto;
+            width: 100%;
+        }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(16px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .toast.hide { animation: toastOut 0.3s ease forwards; }
+        @keyframes toastOut { to { opacity: 0; transform: translateY(10px) scale(0.95); } }
+        .toast.success { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+        .toast.error { background: linear-gradient(135deg, var(--danger), #dc2626); }
+        .toast.warning { background: linear-gradient(135deg, var(--warning), #d97706); }
+        .toast-action {
+            background: rgba(255,255,255,0.2);
+            border: none; color: #fff;
+            padding: 6px 14px; border-radius: 8px;
+            font-weight: 700; font-size: 13px;
+            cursor: pointer; margin-left: auto;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+        .toast-action:hover { background: rgba(255,255,255,0.35); }
+
+        /* Save indicator */
+        .save-dot {
+            display: inline-flex; align-items: center; gap: 6px;
+            color: var(--primary); font-weight: 600;
+        }
+        .save-dot::before {
+            content: '';
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: pulse 2s ease infinite;
+        }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* ============ RESPONSIVE ============ */
+        /* Tablet landscape and above (great for laptop) */
+        @media (min-width: 1200px) {
+            .main-content {
+                grid-template-columns: 320px 1fr;
+            }
+            
+            .sidebar {
+                padding: 2rem;
+                max-height: calc(100vh - 140px);
+            }
+
+            .questions-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 1.75rem;
+            }
+
+            .upload-section {
+                padding: 2.5rem;
+            }
+
+            .subject-page-content {
+                padding: 2.5rem;
+            }
+
+            header h1 {
+                font-size: 36px;
+            }
+        }
+
+        /* Laptop/Desktop (1024px - 1199px) */
+        @media (min-width: 1024px) and (max-width: 1199px) {
+            .main-content {
+                grid-template-columns: 280px 1fr;
+            }
+
+            .questions-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 1.5rem;
+            }
+
+            header h1 {
+                font-size: 32px;
+            }
+        }
+
+        /* Tablet portrait (768px - 1023px) */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .main-content {
+                grid-template-columns: 260px 1fr;
+            }
+
+            .sidebar {
+                padding: 1.5rem;
+                max-height: calc(100vh - 140px);
+            }
+
+            .questions-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 1.25rem;
+            }
+
+            header h1 {
+                font-size: 28px;
+            }
+
+            .subject-page-content {
+                padding: 1.75rem;
+            }
+        }
+
+        /* Mobile landscape & small tablets (480px - 767px) */
+        @media (max-width: 767px) {
+            header h1 { font-size: 26px; }
+            header { padding: 1.5rem 1rem; }
+            
+            .main-content { 
+                grid-template-columns: 1fr;
+                min-height: calc(100vh - 120px);
+            }
+            
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid var(--primary-light);
+                padding: 1.25rem;
+                max-height: auto;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            .sidebar-title {
+                width: 100%;
+                margin-bottom: 0.5rem;
+            }
+
+            .add-subject-btn {
+                width: 100%;
+                margin-bottom: 0.5rem;
+            }
+
+            .subject-list { 
+                width: 100%;
+                flex-direction: row; 
+                flex-wrap: wrap; 
+                overflow-x: auto; 
+                padding-bottom: 6px; 
+                gap: 0.75rem;
+            }
+            
+            .subject-item { 
+                min-width: 120px; 
+                flex-shrink: 0; 
+            }
+            
+            .backup-section { 
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.75rem;
+                margin-top: 1rem;
+                padding-top: 1rem;
+                border-top: 1px solid var(--primary-light);
+            }
+
+            .backup-section > .sidebar-title {
+                grid-column: 1 / -1;
+                margin-bottom: 0.5rem;
+            }
+
+            .backup-btn {
+                margin-bottom: 0 !important;
+                padding: 8px 10px !important;
+                font-size: 12px !important;
+            }
+
+            .storage-info {
+                grid-column: 1 / -1;
+                margin-top: 0.75rem;
+            }
+
+            .upload-options, .question-type { 
+                grid-template-columns: 1fr; 
+                gap: 1rem;
+            }
+            
+            .questions-grid { 
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); 
+                gap: 1rem; 
+            }
+            
+            .main-area, .subject-page-content { 
+                padding: 1.25rem; 
+            }
+            
+            .upload-section { 
+                padding: 1.25rem; 
+            }
+            
+            #subjectPageTitle { 
+                font-size: 20px; 
+            }
+            
+            .modal-content { 
+                padding: 1.5rem; 
+            }
+
+            .hero-stats {
+                flex-direction: row;
+                gap: 1rem;
+            }
+
+            .hero-stat {
+                flex: 1;
+            }
+        }
+
+        /* Small mobile (below 480px) */
+        @media (max-width: 479px) {
+            header h1 { 
+                font-size: 22px; 
+            }
+
+            header p {
+                font-size: 12px;
+            }
+
+            .main-content { 
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                padding: 1rem;
+                gap: 0.75rem;
+            }
+
+            .subject-list { 
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.5rem;
+            }
+            
+            .subject-item { 
+                min-width: auto;
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .backup-section {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .backup-btn {
+                padding: 8px !important;
+                font-size: 11px !important;
+            }
+
+            .questions-grid { 
+                grid-template-columns: repeat(2, 1fr); 
+                gap: 0.75rem; 
+            }
+
+            .upload-option {
+                padding: 1.25rem 0.75rem;
+            }
+
+            .upload-option-icon {
+                font-size: 32px;
+            }
+
+            .modal-content { 
+                width: 95% !important;
+                padding: 1.25rem !important;
+                border-radius: 8px;
+            }
+
+            .question-card {
+                border-radius: 8px;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .upload-preview {
+                max-height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><span>📚</span> PrepVault</h1>
+        <p>Master JEE with organized question banks</p>
+        <div class="elo-badge">🎯 Student Rating <strong id="studentElo">1200</strong></div>
+    </header>
+
+    <div class="container">
+        <!-- Home -->
+        <div id="homePage" class="main-content">
+            <aside class="sidebar">
+                <div class="sidebar-title"><span>📖</span> Subjects</div>
+                <button class="add-subject-btn" onclick="openAddSubjectModal()">+ Add Subject</button>
+                <ul class="subject-list" id="subjectList"></ul>
+                <p class="sidebar-empty" id="sidebarEmpty">No subjects yet — create one to begin!</p>
+
+                <div class="backup-section">
+                    <div class="sidebar-title"><span>💾</span> Backup</div>
+                    <button class="backup-btn export-btn" onclick="exportData()">📥 Export Data</button>
+                    <button class="backup-btn import-btn" onclick="document.getElementById('importFile').click()">📤 Import Data</button>
+                    <input type="file" id="importFile" accept=".json" style="display:none">
+                    <button class="backup-btn clear-btn" onclick="clearAllData()">🗑️ Clear All</button>
+                    <div class="storage-info">
+                        <div class="si-title">Storage Info</div>
+                        <div>Subjects: <b id="subjectCount">0</b> · Questions: <b id="questionCount">0</b></div>
+                        <div class="storage-bar"><div class="storage-bar-fill" id="storageBar"></div></div>
+                        <div style="margin-top:6px"><span class="save-dot">Saved locally</span></div>
+                    </div>
+                </div>
+
+                <div class="features-section">
+                    <div class="sidebar-title"><span>⚡</span> Tools</div>
+                    <button class="tool-btn" onclick="showAnalytics()">📊 Analytics</button>
+                    <button class="tool-btn" onclick="showStatistics()">📈 Statistics</button>
+                    <button class="tool-btn" onclick="showSettings()">⚙️ Settings</button>
+                    <button class="tool-btn" onclick="showAbout()">ℹ️ About</button>
+                </div>
+            </aside>
+
+            <main class="main-area">
+                <div class="welcome-hero">
+                    <div class="hero-icon">🎯</div>
+                    <h2>Welcome to PrepVault</h2>
+                    <p>Snap photos of JEE questions, organize them by subject, and mark tricky ones as doubts — all offline, all yours.</p>
+                    <div class="hero-stats">
+                        <div class="hero-stat"><div class="num" id="heroSubjectCount">0</div><div class="lbl">Subjects</div></div>
+                        <div class="hero-stat"><div class="num" id="heroQuestionCount">0</div><div class="lbl">Questions</div></div>
+                        <div class="hero-stat"><div class="num" id="heroDoubtCount">0</div><div class="lbl">Doubts</div></div>
+                    </div>
+                </div>
+                <section class="motive-wrap">
+                    <h3 class="motive-title">💪 Why honest revision wins</h3>
+                    <div class="motive-grid">
+                        <div class="motive-card"><div class="motive-icon">🧠</div><strong>Struggle is the learning</strong><p>Try the question before you peek. The effort is what makes it stick.</p></div>
+                        <div class="motive-card"><div class="motive-icon">🚫</div><strong>Peeking costs rating</strong><p>Revealing the answer early forfeits ELO. Your rating should show what you truly know.</p></div>
+                        <div class="motive-card"><div class="motive-icon">📅</div><strong>Come back every week</strong><p>Revisit each question every 7 days. Spaced review beats cramming before the exam.</p></div>
+                        <div class="motive-card"><div class="motive-icon">🌱</div><strong>Small streaks add up</strong><p>Ten honest questions a day beat a hundred copied ones. Your rank is built here.</p></div>
+                    </div>
+                    <p class="motive-quote">Consistency beats intensity. Attempt honestly, and let the rating tell the truth.</p>
+                    <div class="contact-box">
+                        <strong>📞 Need help? Contact us</strong>
+                        <div>Email: <a href="mailto:studychess625@gmail.com">studychess625@gmail.com</a></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Subject Page -->
+        <div id="subjectPage">
+            <div class="subject-page-header">
+                <div class="subject-page-back">
+                    <button class="back-btn" onclick="goHome()" aria-label="Back">←</button>
+                    <h1 id="subjectPageTitle"></h1>
+                </div>
+                <div class="subject-header-actions">
+                    <button class="backup-btn" style="width:auto;margin:0;padding:9px 14px" onclick="renameCurrentSubject()">✏️ Rename</button>
+                </div>
+            </div>
+
+            <div class="subject-page-content">
+                <section class="upload-section">
+                    <h2>📸 Add a Question</h2>
+
+                    <div class="upload-options">
+                        <div class="upload-option" id="cameraOption" onclick="document.getElementById('cameraInput').click()">
+                            <div class="upload-option-icon">📷</div>
+                            <div class="upload-option-title">Take Photo</div>
+                            <div class="upload-option-desc">Use your camera</div>
+                            <input type="file" id="cameraInput" accept="image/*" capture="environment">
+                        </div>
+                        <div class="upload-option" id="uploadOption" onclick="document.getElementById('uploadInput').click()">
+                            <div class="upload-option-icon">📁</div>
+                            <div class="upload-option-title">Upload Photo</div>
+                            <div class="upload-option-desc">Tap, or drag & drop</div>
+                            <input type="file" id="uploadInput" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="upload-preview" id="uploadPreview">
+                        <img id="previewThumb" src="" alt="">
+                        <div class="pv-info">
+                            <div class="pv-name" id="previewName"></div>
+                            <div class="pv-size" id="previewSize"></div>
+                        </div>
+                        <button class="pv-remove" onclick="clearSelectedImage()">Remove</button>
+                    </div>
+
+                    <label class="form-label">Mark as:</label>
+                    <div class="question-type" id="typeGroup">
+                        <div class="type-option selected" data-value="question">
+                            <label><input type="radio" name="questionType" value="question" checked> ❓ Question</label>
+                        </div>
+                        <div class="type-option" data-value="doubt">
+                            <label><input type="radio" name="questionType" value="doubt"> 🤔 Doubt</label>
+                        </div>
+                    </div>
+
+                    <div class="upload-row">
+                        <div>
+                            <label class="form-label" for="answerKeyInput">Correct Answer (A/B/C/D or Integer)</label>
+                            <input type="text" class="note-input" id="answerKeyInput" placeholder="e.g. B or 42" maxlength="20">
+                        </div>
+                        <div>
+                            <label class="form-label" for="difficultySelect">Difficulty</label>
+                            <select class="note-input" id="difficultySelect" style="cursor:pointer">
+                                <option value="easy">Easy · 1300 ELO</option>
+                                <option value="medium" selected>Medium · 1500 ELO</option>
+                                <option value="hard">Hard · 1800 ELO</option>
+                            </select>
+                        </div>
+                    </div>
+                    <input type="text" class="note-input" id="questionNote" placeholder="Add a short note (optional) — e.g. 'Rotational mechanics, from 2024 paper'">
+
+                    <button class="submit-btn" id="submitBtn" onclick="saveQuestion()" disabled>Save Question</button>
+                </section>
+
+                <div class="filter-bar" id="filterBar" style="display:none">
+                    <button class="filter-chip active" data-filter="all" onclick="setFilter('all')">All</button>
+                    <button class="filter-chip" data-filter="question" onclick="setFilter('question')">❓ Questions</button>
+                    <button class="filter-chip" data-filter="doubt" onclick="setFilter('doubt')">🤔 Doubts</button>
+                    <span class="filter-count" id="filterCount"></span>
+                </div>
+
+                <div id="questionsContainer">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <div class="empty-state-title">No questions yet</div>
+                        <div class="empty-state-desc">Upload a photo to get started</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add / Rename Subject Modal -->
+    <div id="subjectModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('subjectModal')">&times;</button>
+            <div class="modal-header" id="subjectModalTitle">Create New Subject</div>
+            <input type="text" id="subjectInput" class="modal-input" placeholder="e.g., Physics, Chemistry, Maths" maxlength="40">
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-primary" id="subjectModalConfirm" onclick="confirmSubjectModal()">Create</button>
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal('subjectModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="confirmTitle">Are you sure?</div>
+            <div class="modal-body" id="confirmMessage"></div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-danger" id="confirmYes">Confirm</button>
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal('confirmModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Modal -->
+    <div id="analyticsModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('analyticsModal')">&times;</button>
+            <div class="modal-header">📊 Analytics Dashboard</div>
+            <div style="padding: 1rem 0;">
+                <div class="stats-row">
+                    <div class="stat-block">
+                        <div class="stat-title">Total Questions</div>
+                        <div class="stat-number" id="statsTotal">0</div>
+                    </div>
+                    <div class="stat-block">
+                        <div class="stat-title">Questions This Week</div>
+                        <div class="stat-number" id="statsWeek">0</div>
+                    </div>
+                </div>
+                <div class="stats-row">
+                    <div class="stat-block">
+                        <div class="stat-title">Doubts Marked</div>
+                        <div class="stat-number" id="statsDoubts">0</div>
+                    </div>
+                    <div class="stat-block">
+                        <div class="stat-title">Study Days</div>
+                        <div class="stat-number" id="statsStudyDays">0</div>
+                    </div>
+                </div>
+                <div class="stats-row">
+                    <div class="stat-block">
+                        <div class="stat-title">Average/Day</div>
+                        <div class="stat-number" id="statsAvgPerDay">0</div>
+                    </div>
+                    <div class="stat-block">
+                        <div class="stat-title">Most Studied</div>
+                        <div class="stat-text" id="statsMostStudied">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Modal -->
+    <div id="statisticsModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('statisticsModal')">&times;</button>
+            <div class="modal-header">📈 Detailed Statistics</div>
+            <div id="statisticsContent" style="padding: 1rem 0;"></div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('settingsModal')">&times;</button>
+            <div class="modal-header">⚙️ Settings</div>
+            <div style="padding: 1rem 0;">
+                <div class="setting-item">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                        <span>🌙 Dark Mode</span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="notificationsToggle" checked>
+                        <span>🔔 Enable Notifications</span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="confirmDeleteToggle" checked>
+                        <span>✓ Confirm Before Delete</span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="testModeToggle" onchange="toggleTestMode()">
+                        <span>🧪 Bypass Cooldown (Test Mode)</span>
+                    </label>
+                </div>
+                <hr style="margin: 1rem 0; border: none; border-top: 1px solid #e5e7eb;">
+                <button class="modal-btn modal-btn-primary" onclick="resetSettings()">Reset to Defaults</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('aboutModal')">&times;</button>
+            <div class="modal-header">ℹ️ About PrepVault</div>
+            <div style="padding: 1rem 0; color: #6b7280; line-height: 1.6;">
+                <h3 style="color: #065f46; margin-bottom: 0.5rem;">PrepVault Mark 10</h3>
+                <p>Advanced JEE Question Bank</p>
+                <p style="margin-top: 1rem;">
+                    <strong>Version:</strong> 1.0.0<br>
+                    <strong>Features:</strong> 15+ advanced tools<br>
+                    <strong>Storage:</strong> Local (all data on your device)<br>
+                    <strong>Status:</strong> ✅ Production Ready
+                </p>
+<div class="contact-box">
+                        <strong>📞 Need help? Contact us</strong>
+                        <div>Email: <a href="mailto:studychess625@gmail.com">studychess625@gmail.com</a></div>
+                    </div>
+                <p style="margin-top: 1rem; font-size: 12px;">
+                    © 2024 PrepVault. All rights reserved.<br>
+                    Built for JEE aspirants, by students.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Solver Modal -->
+    <div id="imagePreviewModal" class="modal">
+        <div class="modal-content image-preview-modal">
+            <button class="modal-close" onclick="closeImageViewer()">&times;</button>
+            <div class="modal-header">🧠 Solve It</div>
+            <img id="previewImage" class="preview-image" alt="Question">
+            <div class="viewer-meta">
+                <span id="viewerDifficulty"></span>
+                <span class="stopwatch" id="stopwatch">0.0s</span>
+            </div>
+            <div class="viewer-note" id="viewerCooldown"></div>
+            <input type="text" id="attemptInput" class="modal-input" placeholder="Your answer (A/B/C/D or integer)" maxlength="20">
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-primary" onclick="submitAttempt()">Check Answer</button>
+                <button class="modal-btn modal-btn-secondary" onclick="revealAnswer()">Show Answer</button>
+            </div>
+            <div id="answerReveal" class="answer-reveal" style="display:none"></div>
+            <div id="attemptResult"></div>
+        </div>
+    </div>
+
+    <div id="toastContainer"></div>
+
+    <script>
+        'use strict';
+
+        /* ================= STATE ================= */
+        const STORAGE_KEY = 'jeeSubjects';
+        let subjects = [];
+        let storageUsed = 0, storageQuota = 1;
+        let elo = Number(localStorage.getItem('prepvaultElo')) || 1200;
+        let currentSubject = null;
+        let currentImageFile = null;
+        let currentFilter = 'all';
+        let subjectModalMode = 'add'; // 'add' | 'rename'
+        let lastDeleted = null; // { subjectName, question, timer }
+        let pendingConfirm = null;
+
+        /* ============ IndexedDB (large image storage) ============ */
+        const DB_NAME = 'prepvault', STORE = 'kv';
+        let dbPromise = null;
+        function openDB() {
+            return dbPromise ||= new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function idbGet(key) {
+            const db = await openDB();
+            return new Promise((resolve, reject) => {
+                const r = db.transaction(STORE).objectStore(STORE).get(key);
+                r.onsuccess = () => resolve(r.result);
+                r.onerror = () => reject(r.error);
+            });
+        }
+        async function idbSet(key, value) {
+            const db = await openDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE, 'readwrite');
+                tx.objectStore(STORE).put(value, key);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+        // Reads IndexedDB; moves any old localStorage data across on first run
+        async function loadSubjects() {
+            try {
+                const stored = await idbGet(STORAGE_KEY);
+                if (Array.isArray(stored)) return stored;
+                const legacy = legacyLoadSubjects();
+                if (legacy.length) { await idbSet(STORAGE_KEY, legacy); localStorage.removeItem(STORAGE_KEY); }
+                return legacy;
+            } catch { return legacyLoadSubjects(); }
+        }
+        function refreshStorageEstimate() {
+            navigator.storage?.estimate?.().then(e => {
+                storageUsed = e.usage || 0;
+                storageQuota = e.quota || storageQuota;
+                updateStorageInfo();
+            }).catch(() => {});
+        }
+
+        function legacyLoadSubjects() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch { return []; }
+        }
+
+        /* ================= HELPERS ================= */
+        const $ = id => document.getElementById(id);
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        /* ================= TOASTS ================= */
+        function toast(message, type = 'success', actionLabel = null, actionFn = null, duration = 3500) {
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+            el.innerHTML = `<span>${icons[type] || ''}</span><span>${escapeHtml(message)}</span>`;
+            if (actionLabel) {
+                const btn = document.createElement('button');
+                btn.className = 'toast-action';
+                btn.textContent = actionLabel;
+                btn.onclick = () => { actionFn && actionFn(); dismiss(); };
+                el.appendChild(btn);
+            }
+            $('toastContainer').appendChild(el);
+            let dismissed = false;
+            function dismiss() {
+                if (dismissed) return;
+                dismissed = true;
+                el.classList.add('hide');
+                setTimeout(() => el.remove(), 320);
+            }
+            setTimeout(dismiss, duration);
+        }
+
+        /* ================= CONFIRM MODAL ================= */
+        function confirmDialog(title, message) {
+            return new Promise(resolve => {
+                $('confirmTitle').textContent = title;
+                $('confirmMessage').textContent = message;
+                pendingConfirm = resolve;
+                $('confirmModal').classList.add('active');
+            });
+        }
+        $('confirmYes').addEventListener('click', () => {
+            closeModal('confirmModal');
+            pendingConfirm && pendingConfirm(true);
+            pendingConfirm = null;
+        });
+        // Cancel resolves false
+        $('confirmModal').addEventListener('click', e => {
+            if (e.target === $('confirmModal')) { pendingConfirm && pendingConfirm(false); pendingConfirm = null; }
+        });
+        document.querySelector('#confirmModal .modal-btn-secondary')
+            .addEventListener('click', () => { pendingConfirm && pendingConfirm(false); pendingConfirm = null; });
+
+        /* ================= MODALS ================= */
+        function closeModal(id) { $(id).classList.remove('active'); }
+        window.addEventListener('click', e => {
+            document.querySelectorAll('.modal.active').forEach(m => {
+                if (e.target === m) {
+                    if (m.id === 'imagePreviewModal') closeImageViewer();
+                    else m.classList.remove('active');
+                }
+            });
+        });
+
+        /* ================= SUBJECTS ================= */
+        function openAddSubjectModal() {
+            subjectModalMode = 'add';
+            $('subjectModalTitle').textContent = 'Create New Subject';
+            $('subjectModalConfirm').textContent = 'Create';
+            $('subjectInput').value = '';
+            $('subjectModal').classList.add('active');
+            setTimeout(() => $('subjectInput').focus(), 100);
+        }
+
+        function renameCurrentSubject() {
+            if (!currentSubject) return;
+            subjectModalMode = 'rename';
+            $('subjectModalTitle').textContent = 'Rename Subject';
+            $('subjectModalConfirm').textContent = 'Rename';
+            $('subjectInput').value = currentSubject;
+            $('subjectModal').classList.add('active');
+            setTimeout(() => { $('subjectInput').focus(); $('subjectInput').select(); }, 100);
+        }
+
+        function confirmSubjectModal() {
+            const name = $('subjectInput').value.trim();
+            if (!name) { toast('Please enter a subject name', 'warning'); return; }
+
+            const duplicate = subjects.some(s => s.name.toLowerCase() === name.toLowerCase() &&
+                (subjectModalMode === 'add' || s.name !== currentSubject));
+            if (duplicate) { toast('Subject already exists', 'warning'); return; }
+
+            if (subjectModalMode === 'add') {
+                subjects.push({ name, questions: [] });
+                saveToStorage();
+                renderSubjects();
+                closeModal('subjectModal');
+                toast(`Subject "${name}" created`);
+                openSubject(name);
+            } else {
+                const idx = subjects.findIndex(s => s.name === currentSubject);
+                if (idx > -1) {
+                    subjects[idx].name = name;
+                    currentSubject = name;
+                    $('subjectPageTitle').textContent = name;
+                    saveToStorage();
+                    renderSubjects();
+                    closeModal('subjectModal');
+                    toast('Subject renamed');
+                }
+            }
+        }
+
+        $('subjectInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') confirmSubjectModal();
+        });
+
+        async function deleteSubject(event, index) {
+            event.stopPropagation();
+            const subject = subjects[index];
+            const ok = await confirmDialog('Delete Subject?',
+                `"${subject.name}" and its ${subject.questions.length} question(s) will be permanently deleted.`);
+            if (!ok) return;
+            const wasCurrent = currentSubject === subject.name;
+            subjects.splice(index, 1);
+            if (wasCurrent) goHome();
+            saveToStorage();
+            renderSubjects();
+            toast('Subject deleted', 'info');
+        }
+
+        function renderSubjects() {
+            const list = $('subjectList');
+            list.innerHTML = '';
+            $('sidebarEmpty').style.display = subjects.length ? 'none' : 'block';
+
+            subjects.forEach((subject, index) => {
+                const li = document.createElement('li');
+                li.className = 'subject-item' + (subject.name === currentSubject ? ' active' : '');
+
+                const main = document.createElement('div');
+                main.className = 'subject-main';
+                main.innerHTML = `
+                    <div class="subject-name">${escapeHtml(subject.name)}</div>
+                    <span class="count">${subject.questions.length} item${subject.questions.length !== 1 ? 's' : ''}</span>
+                `;
+                main.addEventListener('click', () => openSubject(subject.name));
+
+                const del = document.createElement('button');
+                del.className = 'icon-btn';
+                del.textContent = '🗑️';
+                del.title = 'Delete subject';
+                del.addEventListener('click', e => deleteSubject(e, index));
+
+                li.appendChild(main);
+                li.appendChild(del);
+                list.appendChild(li);
+            });
+            updateStorageInfo();
+        }
+
+        function openSubject(name) {
+            currentSubject = name;
+            currentImageFile = null;
+            currentFilter = 'all';
+            clearSelectedImage();
+            $('subjectPageTitle').textContent = name;
+            $('questionNote').value = '';
+            setType('question');
+            $('homePage').style.display = 'none';
+            $('subjectPage').style.display = 'block';
+            renderSubjects();
+            renderQuestions();
+            window.scrollTo(0, 0);
+        }
+
+        function goHome() {
+            currentSubject = null;
+            currentImageFile = null;
+            $('homePage').style.display = 'block';
+            $('subjectPage').style.display = 'none';
+            renderSubjects();
+            window.scrollTo(0, 0);
+        }
+
+        /* ================= IMAGE HANDLING ================= */
+        $('uploadInput').addEventListener('change', e => handleImageUpload(e.target.files[0]));
+        $('cameraInput').addEventListener('change', e => handleImageUpload(e.target.files[0]));
+
+        // Drag & drop
+        const uploadOption = $('uploadOption');
+        ['dragenter', 'dragover'].forEach(ev =>
+            uploadOption.addEventListener(ev, e => { e.preventDefault(); uploadOption.classList.add('dragover'); }));
+        ['dragleave', 'drop'].forEach(ev =>
+            uploadOption.addEventListener(ev, e => { e.preventDefault(); uploadOption.classList.remove('dragover'); }));
+        uploadOption.addEventListener('drop', e => {
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) handleImageUpload(file);
+            else toast('Please drop an image file', 'warning');
+        });
+
+        function handleImageUpload(file) {
+            if (!file) return;
+            if (!file.type.startsWith('image/')) { toast('That file is not an image', 'error'); return; }
+            currentImageFile = file;
+            $('submitBtn').disabled = false;
+
+            const thumb = URL.createObjectURL(file);
+            $('previewThumb').src = thumb;
+            $('previewName').textContent = file.name || 'camera-photo';
+            $('previewSize').textContent = formatBytes(file.size) + ' (will be compressed)';
+            $('uploadPreview').classList.add('show');
+        }
+
+        function clearSelectedImage() {
+            currentImageFile = null;
+            $('submitBtn').disabled = true;
+            $('uploadPreview').classList.remove('show');
+            $('previewThumb').src = '';
+            $('uploadInput').value = '';
+            $('cameraInput').value = '';
+        }
+
+        function compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    const MAX_DIM = 1600;
+                    let { width, height } = img;
+                    if (width > MAX_DIM || height > MAX_DIM) {
+                        const scale = MAX_DIM / Math.max(width, height);
+                        width = Math.round(width * scale);
+                        height = Math.round(height * scale);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                    URL.revokeObjectURL(url);
+                    // PNG keeps transparency; JPEG for photos
+                    const isPng = file.type === 'image/png';
+                    resolve(canvas.toDataURL(isPng ? 'image/png' : 'image/jpeg', 0.85));
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read image')); };
+                img.src = url;
+            });
+        }
+
+        /* ================= QUESTION TYPE ================= */
+        document.querySelectorAll('.type-option').forEach(opt => {
+            opt.addEventListener('click', () => setType(opt.dataset.value));
+        });
+        function setType(value) {
+            document.querySelectorAll('.type-option').forEach(o =>
+                o.classList.toggle('selected', o.dataset.value === value));
+            const radio = document.querySelector(`input[name="questionType"][value="${value}"]`);
+            if (radio) radio.checked = true;
+        }
+
+        /* ================= SAVE QUESTION ================= */
+        async function saveQuestion() {
+            if (!currentImageFile || !currentSubject) {
+                toast('Please select an image first', 'warning');
+                return;
+            }
+            const btn = $('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Saving…';
+            try {
+                const imageData = await compressImage(currentImageFile);
+                const subject = subjects.find(s => s.name === currentSubject);
+                const type = document.querySelector('input[name="questionType"]:checked').value;
+                const note = $('questionNote').value.trim();
+
+                subject.questions.unshift({
+                    id: Date.now(),
+                    image: imageData,
+                    type,
+                    note,
+                    date: new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }),
+                    timestamp: new Date().toISOString(),
+                    difficulty: $('difficultySelect').value,
+                    qElo: ELO_START[$('difficultySelect').value],
+                    answer: $('answerKeyInput').value.trim(),
+                    lastAttemptAt: null
+                });
+
+                if (!saveToStorage()) return; // quota error already shown
+
+                $('questionNote').value = '';
+                clearSelectedImage();
+                renderQuestions();
+                renderSubjects();
+                $('answerKeyInput').value = '';
+                toast('Question saved');
+            } catch (err) {
+                toast('Failed to save: ' + err.message, 'error');
+            } finally {
+                btn.textContent = 'Save Question';
+                btn.disabled = !currentImageFile;
+            }
+        }
+
+        /* ================= RENDER QUESTIONS ================= */
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-chip').forEach(c =>
+                c.classList.toggle('active', c.dataset.filter === filter));
+            renderQuestions();
+        }
+
+        function renderQuestions() {
+            const container = $('questionsContainer');
+            if (!currentSubject) return;
+
+            const subject = subjects.find(s => s.name === currentSubject);
+            const all = subject ? subject.questions : [];
+            const questions = currentFilter === 'all' ? all : all.filter(q => q.type === currentFilter);
+
+            $('filterBar').style.display = all.length ? 'flex' : 'none';
+            $('filterCount').textContent = `${questions.length} of ${all.length}`;
+
+            if (!questions.length) {
+                container.innerHTML = `<div class="empty-state">
+                    <div class="empty-state-icon">${all.length ? '🔍' : '📭'}</div>
+                    <div class="empty-state-title">${all.length ? 'Nothing matches this filter' : 'No questions yet'}</div>
+                    <div class="empty-state-desc">${all.length ? 'Try a different filter' : 'Every question you solve honestly makes you stronger. Snap your first one!'}</div>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = `<div class="questions-grid">${questions.map((q, i) => `
+                <div class="question-card" style="animation-delay:${Math.min(i * 0.04, 0.4)}s">
+                    <div class="question-image" onclick="viewImage('${q.id}')">
+                        <img src="${q.image}" alt="question" loading="lazy">
+                    </div>
+                    <div class="question-info">
+                        <div class="question-type-badge ${q.type === 'question' ? 'badge-question' : 'badge-doubt'}">
+                            ${q.type === 'question' ? '❓ Question' : '🤔 Doubt'}
+                        </div>
+                        <div class="question-note">${escapeHtml(q.note || '')}</div>
+                        <div class="question-date">${q.date}</div>
+                        <div class="question-actions">
+                            <button class="action-btn btn-view" onclick="viewImage('${q.id}')">View</button>
+                            <button class="action-btn btn-delete" onclick="deleteQuestion('${q.id}')">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('')}</div>`;
+        }
+
+        /* ================= ACTIVE RECALL + ELO ================= */
+        const ELO_START = { easy: 1300, medium: 1500, hard: 1800 };
+        const K_FACTOR = 32, WEEK_MS = 7 * 24 * 3600 * 1000;
+        let viewer = null; // { q, start, timer, done }
+
+        function normalizeAnswer(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, ''); }
+        function isCorrect(given, key) {
+            if (!normalizeAnswer(key)) return null;
+            const a = normalizeAnswer(given), b = normalizeAnswer(key);
+            const num = /^-?\d+(\.\d+)?$/;
+            return num.test(a) && num.test(b) ? Number(a) === Number(b) : a === b;
+        }
+        function setElo(v) {
+            elo = Math.round(v);
+            localStorage.setItem('prepvaultElo', elo);
+            $('studentElo').textContent = elo;
+        }
+        function cooldownLeft(q) {
+            if (localStorage.getItem('prepvaultTestMode') === 'true') return 0;
+            return Math.max(0, WEEK_MS - (Date.now() - (q.lastAttemptAt || tsOf(q))));
+        }
+        function toggleTestMode() {
+            const on = $('testModeToggle').checked;
+            localStorage.setItem('prepvaultTestMode', on);
+            toast(on ? 'Test mode on: cooldown bypassed' : 'Test mode off', 'info');
+        }
+        // Two-sided Elo (K = 32): student and question move by equal and opposite amounts
+        function applyElo(q, correct, seconds) {
+            const expected = 1 / (1 + Math.pow(10, (q.qElo - elo) / 400));
+            let delta = K_FACTOR * ((correct ? 1 : 0) - expected);
+            let note = '';
+            if (correct && q.difficulty === 'hard' && seconds < 15) {
+                delta *= 0.2;
+                note = ' (suspiciously fast: gain cut 80%)';
+            }
+            setElo(elo + delta);
+            q.qElo = Math.max(100, Math.round(q.qElo - delta));
+            q.lastAttemptAt = Date.now();
+            return { delta: Math.round(delta), note };
+        }
+
+        function viewImage(id) {
+            const subject = subjects.find(s => s.name === currentSubject);
+            const q = subject && subject.questions.find(q => q.id == id);
+            if (!q) return;
+            if (viewer) clearInterval(viewer.timer);
+            const v = { q, start: performance.now(), timer: null, done: false };
+            viewer = v;
+            $('previewImage').src = q.image;
+            $('viewerDifficulty').textContent = `${q.difficulty ? q.difficulty[0].toUpperCase() + q.difficulty.slice(1) : 'Unrated'} · ${q.qElo || '—'} ELO`;
+            $('stopwatch').textContent = '0.0s';
+            $('attemptInput').value = '';
+            $('attemptInput').disabled = false;
+            $('answerReveal').style.display = 'none';
+            $('attemptResult').innerHTML = '';
+            const left = cooldownLeft(q);
+            $('viewerCooldown').textContent = !q.answer ? 'No answer key saved: practice only, no ELO.'
+                : left ? `ELO locked: next revision unlocks in ${Math.ceil(left / 86400000)} day(s).`
+                : 'ELO active for this revision.';
+            v.timer = setInterval(() => {
+                $('stopwatch').textContent = ((performance.now() - v.start) / 1000).toFixed(1) + 's';
+            }, 100);
+            $('imagePreviewModal').classList.add('active');
+        }
+
+        function closeImageViewer() {
+            if (viewer) clearInterval(viewer.timer);
+            viewer = null;
+            $('imagePreviewModal').classList.remove('active');
+        }
+
+        function revealAnswer() {
+            if (!viewer) return;
+            const v = viewer;
+            if (!v.done) {
+                clearInterval(v.timer);
+                v.done = true;
+                $('stopwatch').textContent = ((performance.now() - v.start) / 1000).toFixed(1) + 's (stopped)';
+                $('attemptInput').disabled = true;
+                if (v.q.answer) {
+                    v.q.lastAttemptAt = Date.now(); // the revealed attempt still starts the cooldown
+                    saveToStorage();
+                    $('attemptResult').innerHTML = `<div class="result-box bad"><strong>🚫 ELO forfeited</strong> You revealed the answer before submitting.</div>`;
+                }
+            }
+            $('answerReveal').style.display = 'block';
+            $('answerReveal').textContent = viewer.q.answer
+                ? `Saved answer: ${viewer.q.answer}`
+                : 'No answer key was saved for this question.';
+        }
+
+        function submitAttempt() {
+            if (!viewer || viewer.done) return;
+            const q = viewer.q;
+            const given = $('attemptInput').value;
+            if (!given.trim()) { toast('Enter your answer first', 'warning'); return; }
+            const seconds = (performance.now() - viewer.start) / 1000;
+            clearInterval(viewer.timer);
+            viewer.done = true;
+            $('stopwatch').textContent = seconds.toFixed(1) + 's (stopped)';
+            $('attemptInput').disabled = true;
+
+            const correct = isCorrect(given, q.answer);
+            let msg;
+            if (correct === null) msg = 'No answer key saved, so no ELO change.';
+            else if (cooldownLeft(q) > 0) msg = 'Cooldown active: no ELO yet.';
+            else {
+                const r = applyElo(q, correct, seconds);
+                msg = `Rating ${r.delta >= 0 ? '+' : ''}${r.delta}${r.note}`;
+            }
+            const headline = correct === null ? '📝 Logged' : correct ? '✅ Correct' : '❌ Incorrect';
+            $('attemptResult').innerHTML = `<div class="result-box ${correct === true ? 'ok' : correct === false ? 'bad' : ''}"><strong>${headline}</strong> in ${seconds.toFixed(1)}s<br>${msg}</div>`;
+            saveToStorage();
+            revealAnswer();
+        }
+
+        async function deleteQuestion(id) {
+            const subject = subjects.find(s => s.name === currentSubject);
+            if (!subject) return;
+            const idx = subject.questions.findIndex(q => q.id == id);
+            if (idx === -1) return;
+
+            const [removed] = subject.questions.splice(idx, 1);
+            saveToStorage();
+            renderQuestions();
+            renderSubjects();
+
+            // Undo support
+            lastDeleted = { subjectName: currentSubject, question: removed };
+            clearTimeout(lastDeleted.timer);
+            toast('Question deleted', 'info', 'Undo', () => {
+                const sub = subjects.find(s => s.name === lastDeleted.subjectName);
+                if (sub) {
+                    sub.questions.unshift(lastDeleted.question);
+                    saveToStorage();
+                    if (currentSubject === lastDeleted.subjectName) renderQuestions();
+                    renderSubjects();
+                    toast('Question restored');
+                }
+            });
+        }
+
+        /* ================= STORAGE ================= */
+        function saveToStorage() {
+            try {
+                idbSet(STORAGE_KEY, subjects).then(refreshStorageEstimate).catch(err => toast('Save failed: ' + err.message, 'error'));
+                updateStorageInfo();
+                return true;
+            } catch (err) {
+                toast('Storage is full! Export your data, then delete old questions.', 'error', null, null, 6000);
+                return false;
+            }
+        }
+
+        function updateStorageInfo() {
+            let totalQuestions = 0, totalDoubts = 0;
+            subjects.forEach(s => {
+                totalQuestions += s.questions.length;
+                totalDoubts += s.questions.filter(q => q.type === 'doubt').length;
+            });
+
+            $('subjectCount').textContent = subjects.length;
+            $('questionCount').textContent = totalQuestions;
+            $('heroSubjectCount').textContent = subjects.length;
+            $('heroQuestionCount').textContent = totalQuestions;
+            $('heroDoubtCount').textContent = totalDoubts;
+
+            const pct = Math.min(100, Math.round(storageUsed / storageQuota * 100));
+            const bar = $('storageBar');
+            bar.style.width = Math.max(2, pct) + '%';
+            bar.className = 'storage-bar-fill' + (pct > 90 ? ' full' : pct > 70 ? ' warn' : '');
+        }
+
+        /* ================= BACKUP ================= */
+        function exportData() {
+            const data = {
+                app: 'PrepVault',
+                version: '2.0',
+                exportDate: new Date().toISOString(),
+                elo,
+                subjects
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `PrepVault_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            toast('Backup downloaded');
+        }
+
+        $('importFile').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function (event) {
+                try {
+                    const imported = JSON.parse(event.target.result);
+                    const list = imported.subjects || imported; // accept raw array too
+                    if (!Array.isArray(list)) { toast('Invalid backup file', 'error'); return; }
+
+                    const ok = await confirmDialog('Import Backup?',
+                        `This will replace your current ${subjects.length} subject(s) with the backup (${list.length} subject(s)). This cannot be undone.`);
+                    if (!ok) return;
+
+                    subjects = list.map(s => ({
+                        name: String(s.name || 'Untitled'),
+                        questions: Array.isArray(s.questions) ? s.questions : []
+                    }));
+                    saveToStorage();
+                    renderSubjects();
+                    if (Number.isFinite(Number(imported.elo))) setElo(Number(imported.elo));
+                    if (currentSubject) goHome();
+                    toast('Data imported successfully');
+                } catch (err) {
+                    toast('Error reading backup: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+            this.value = '';
+        });
+
+        async function clearAllData() {
+            const ok1 = await confirmDialog('⚠️ Clear Everything?',
+                `All ${subjects.length} subject(s) and every question will be permanently deleted.`);
+            if (!ok1) return;
+            const ok2 = await confirmDialog('Final Confirmation',
+                'This cannot be undone. Consider exporting a backup first. Continue?');
+            if (!ok2) return;
+            subjects = [];
+            currentSubject = null;
+            saveToStorage();
+            renderSubjects();
+            goHome();
+            toast('All data cleared', 'info');
+        }
+
+        /* ================= ADVANCED FEATURES ================= */
+        
+        // Timestamp helpers: ISO timestamp first, Date.now() id as fallback for older saves
+        function tsOf(q) { return q.timestamp ? Date.parse(q.timestamp) : Number(q.id); }
+        function dayOf(q) { return new Date(tsOf(q)).toLocaleDateString('en-CA'); }
+
+        // Show Analytics
+        function showAnalytics() {
+            const totalQuestions = subjects.reduce((sum, s) => sum + s.questions.length, 0);
+            const thisWeek = subjects.reduce((sum, s) => {
+                const weekAgo = new Date();
+                weekAgo.setDate(weekAgo.getDate() - 7);
+                return sum + s.questions.filter(q => tsOf(q) >= weekAgo.getTime()).length;
+            }, 0);
+            
+            const doubts = subjects.reduce((sum, s) => 
+                sum + s.questions.filter(q => q.type === 'doubt').length, 0);
+            
+            const studyDays = new Set(subjects.flatMap(s => 
+                s.questions.map(dayOf)
+            )).size;
+            
+            const avgPerDay = studyDays > 0 ? Math.round(totalQuestions / studyDays) : 0;
+            
+            const mostStudied = subjects.reduce((max, s) => 
+                s.questions.length > (max?.questions.length || 0) ? s : max, null);
+            
+            document.getElementById('statsTotal').textContent = totalQuestions;
+            document.getElementById('statsWeek').textContent = thisWeek;
+            document.getElementById('statsDoubts').textContent = doubts;
+            document.getElementById('statsStudyDays').textContent = studyDays;
+            document.getElementById('statsAvgPerDay').textContent = avgPerDay;
+            document.getElementById('statsMostStudied').textContent = mostStudied?.name || '-';
+            
+            document.getElementById('analyticsModal').classList.add('active');
+        }
+
+        // Show Statistics
+        function showStatistics() {
+            let html = '<div style="padding: 1rem;">';
+            
+            subjects.forEach(subject => {
+                const total = subject.questions.length;
+                const questions = subject.questions.filter(q => q.type === 'question').length;
+                const doubts = subject.questions.filter(q => q.type === 'doubt').length;
+                
+                html += `
+                    <div style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
+                        <h4 style="color: var(--text); margin-bottom: 0.5rem;">${subject.name}</h4>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; font-size: 13px;">
+                            <div style="background: var(--bg); padding: 0.5rem; border-radius: 6px;">
+                                <div style="color: #6b7280;">Total</div>
+                                <div style="font-weight: 600; color: #10b981; font-size: 16px;">${total}</div>
+                            </div>
+                            <div style="background: var(--surface); padding: 0.5rem; border-radius: 6px;">
+                                <div style="color: #6b7280;">Questions</div>
+                                <div style="font-weight: 600; color: #3b82f6; font-size: 16px;">${questions}</div>
+                            </div>
+                            <div style="background: var(--surface); padding: 0.5rem; border-radius: 6px;">
+                                <div style="color: #6b7280;">Doubts</div>
+                                <div style="font-weight: 600; color: #f59e0b; font-size: 16px;">${doubts}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            document.getElementById('statisticsContent').innerHTML = html;
+            document.getElementById('statisticsModal').classList.add('active');
+        }
+
+        // Show Settings
+        function showSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        // Show About
+        function showAbout() {
+            document.getElementById('aboutModal').classList.add('active');
+        }
+
+        // Toggle Dark Mode
+        function toggleDarkMode() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+        }
+
+        // Reset Settings
+        function resetSettings() {
+            document.getElementById('darkModeToggle').checked = false;
+            document.getElementById('notificationsToggle').checked = true;
+            document.getElementById('confirmDeleteToggle').checked = true;
+            localStorage.removeItem('darkMode');
+            document.body.classList.remove('dark-mode');
+            toast('Settings reset to defaults', 'success');
+        }
+
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.getElementById('darkModeToggle').checked = true;
+            document.body.classList.add('dark-mode');
+        }
+
+        /* ================= INIT ================= */
+        async function init() {
+            subjects = await loadSubjects();
+            if (!localStorage.getItem('prepvaultSeeded')) {
+                if (!subjects.length) {
+                    subjects = ['Physics', 'Chemistry', 'Mathematics'].map(name => ({ name, questions: [] }));
+                    await idbSet(STORAGE_KEY, subjects);
+                }
+                localStorage.setItem('prepvaultSeeded', '1');
+            }
+            setElo(elo);
+            $('testModeToggle').checked = localStorage.getItem('prepvaultTestMode') === 'true';
+            renderSubjects();
+            refreshStorageEstimate();
+        }
+        init().catch(err => toast('Could not open storage: ' + err.message, 'error', null, null, 6000));
+    </script>
+</body>
+</html>
